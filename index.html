@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chain 2D</title>
+  <style>
+    :root {
+      --gold: #ffd24d;
+      --gold-deep: #c89116;
+      --gold-light: #fff0a8;
+      --bg-top: #2a1e06;
+      --bg-mid: #171004;
+      --bg-bot: #0c0902;
+      --card-bg: rgba(18, 12, 3, 0.82);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(255, 204, 51, 0.22), transparent 55%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      padding-bottom: 28px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 14px 10px;
+      background: rgba(14, 10, 2, 0.65);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid rgba(255, 210, 77, 0.18);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-2d {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: linear-gradient(145deg, #3c2a08, #1a1204);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 0 10px rgba(255, 210, 77, 0.25);
+    }
+
+    .brand-title {
+      font-size: 21px;
+      font-weight: 800;
+      background: linear-gradient(180deg, var(--gold-light), var(--gold), var(--gold-deep));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.4px;
+    }
+
+    .btn-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: rgba(34, 24, 6, 0.9);
+      border: 1px solid rgba(255, 210, 77, 0.45);
+      color: var(--gold);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-pill:active { transform: scale(0.96); }
+
+    .hero {
+      text-align: center;
+      padding: 18px 16px 10px;
+    }
+
+    .live-digits {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 104px;
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 2px;
+    }
+
+    .digit {
+      display: inline-block;
+      min-width: 62px;
+      background: linear-gradient(180deg, #fff5be 0%, #ffd700 38%, #f5b921 68%, #c89116 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 24px rgba(255, 200, 40, 0.35));
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .digit.rolling {
+      transform: translateY(-4px) scale(1.04);
+      filter: drop-shadow(0 0 28px rgba(255, 215, 0, 0.72));
+    }
+
+    .digit.locked {
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 34px rgba(74, 222, 128, 0.65));
+    }
+
+    .reveal-pill {
+      display: none;
+      margin-top: 10px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(255, 210, 77, 0.14);
+      border: 1px solid rgba(255, 210, 77, 0.6);
+      color: var(--gold-light);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .reveal-pill.show { display: inline-block; }
+
+    .updated-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(12, 9, 2, 0.78);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 0 18px rgba(255, 210, 77, 0.16);
+    }
+
+    .check-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #10b981;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 900;
+      animation: liveGlow 1.6s infinite;
+    }
+
+    @keyframes liveGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.65); }
+      50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 16px 16px 6px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1.6px solid var(--gold);
+      border-radius: 18px;
+      padding: 14px 10px;
+      text-align: center;
+      box-shadow: inset 0 0 16px rgba(255, 210, 77, 0.08);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .stat-label {
+      color: var(--gold-light);
+      font-size: 14px;
+      font-weight: 700;
+      opacity: 0.9;
+    }
+
+    .stat-value {
+      color: #fff;
+      font-size: 21px;
+      font-weight: 800;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.4px;
+      transition: color 0.25s ease, text-shadow 0.25s ease, transform 0.2s ease;
+    }
+
+    .stat-value.tick-up {
+      color: #4ade80;
+      text-shadow: 0 0 10px rgba(74, 222, 128, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .stat-value.tick-down {
+      color: #f87171;
+      text-shadow: 0 0 10px rgba(248, 113, 113, 0.55);
+      transform: translateY(1px);
+    }
+
+    .stat-card.card-up {
+      border-color: rgba(74, 222, 128, 0.85);
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.18), inset 0 0 16px rgba(74, 222, 128, 0.08);
+    }
+
+    .stat-card.card-down {
+      border-color: rgba(248, 113, 113, 0.85);
+      box-shadow: 0 0 14px rgba(248, 113, 113, 0.18), inset 0 0 16px rgba(248, 113, 113, 0.08);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .slot-card {
+      position: relative;
+      height: 136px;
+      background: var(--card-bg);
+      border: 1.8px solid var(--gold);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      box-shadow: inset 0 0 18px rgba(255, 210, 77, 0.08), 0 6px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    .slot-watermark {
+      position: absolute;
+      top: 16px;
+      font-size: 32px;
+      font-weight: 900;
+      color: rgba(255, 210, 77, 0.11);
+      letter-spacing: 1px;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .slot-result {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--gold-light);
+      z-index: 1;
+      margin-top: 10px;
+      text-shadow: 0 2px 12px rgba(255, 200, 40, 0.25);
+    }
+
+    .slot-divider {
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--gold-deep), var(--gold), transparent);
+      border-radius: 2px;
+      z-index: 1;
+    }
+
+    .slot-time {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: 0.4px;
+      z-index: 1;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      backdrop-filter: blur(4px);
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      max-height: 82vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #241905, #120d03);
+      border-top: 2px solid var(--gold);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      color: var(--gold);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--gold-light);
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 210, 77, 0.28);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .history-num {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--gold);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="badge-2d">2D</div>
+        <div class="brand-title">Chain 2D</div>
+      </div>
+      <button class="btn-pill" id="openHistoryBtn">History</button>
+    </header>
+
+    <section class="hero">
+      <div class="live-digits">
+        <span class="digit" id="digitFirst">0</span>
+        <span class="digit" id="digitSecond">0</span>
+      </div>
+      <div><div class="reveal-pill" id="revealPill">Live Drawing...</div></div>
+      <div class="updated-badge" id="updatedBadge">
+        <span>Updated = <span id="updatedAt">--</span></span>
+        <span class="check-dot">&#10003;</span>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card" id="setCard">
+        <div class="stat-label">SET</div>
+        <div class="stat-value" id="setValue">1,452.38</div>
+      </div>
+      <div class="stat-card" id="valCard">
+        <div class="stat-label">Value</div>
+        <div class="stat-value" id="marketValue">41,285.64</div>
+      </div>
+    </section>
+
+    <section class="grid" id="slotsGrid"></section>
+  </div>
+
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">History</div>
+        <button class="close-btn" id="closeHistoryBtn">&times;</button>
+      </div>
+      <div id="historyList"></div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_DB_URL = 'https://phot2-bb11e-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+    const DEFAULT_STATE = {
+      live: '00',
+      set: '1452.38',
+      value: '41285.64',
+      updatedAt: new Date().toLocaleString(),
+      slots: {
+        '9:00AM': '--',
+        '11:00AM': '--',
+        '1:00PM': '--',
+        '3:00PM': '--',
+        '5:00PM': '--',
+        '7:00PM': '--'
+      },
+      reveal: null,
+      settings: {
+        showHistory: true,
+        liveTicker: true,
+        showUpdated: true,
+        autoHistory: false,
+        revealSeconds: 60
+      },
+      history: []
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let currentSetNum = 1452.38;
+    let currentValNum = 41285.64;
+    let activeRevealId = null;
+    let rollTimer = null;
+    let finalizedRevealId = null;
+
+    function formatNum(num) {
+      return num.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function flashEffect(valueEl, cardEl, isUp) {
+      const valClass = isUp ? 'tick-up' : 'tick-down';
+      const cardClass = isUp ? 'card-up' : 'card-down';
+      valueEl.classList.remove('tick-up', 'tick-down');
+      cardEl.classList.remove('card-up', 'card-down');
+      void valueEl.offsetWidth;
+      valueEl.classList.add(valClass);
+      cardEl.classList.add(cardClass);
+      setTimeout(() => {
+        valueEl.classList.remove(valClass);
+        cardEl.classList.remove(cardClass);
+      }, 650);
+    }
+
+    function runLiveTicker() {
+      const cfg = state.settings || {};
+      if (cfg.liveTicker === false) return;
+
+      const setEl = document.getElementById('setValue');
+      const valEl = document.getElementById('marketValue');
+      const setCard = document.getElementById('setCard');
+      const valCard = document.getElementById('valCard');
+
+      const setDelta = (Math.random() - 0.5) * 0.18;
+      const nextSet = Math.max(100, currentSetNum + setDelta);
+      flashEffect(setEl, setCard, nextSet >= currentSetNum);
+      currentSetNum = nextSet;
+      setEl.textContent = formatNum(currentSetNum);
+
+      const valDelta = (Math.random() - 0.45) * 28.5;
+      const nextVal = Math.max(1000, currentValNum + valDelta);
+      flashEffect(valEl, valCard, nextVal >= currentValNum);
+      currentValNum = nextVal;
+      valEl.textContent = formatNum(currentValNum);
+
+      document.getElementById('updatedAt').textContent = new Date().toLocaleString();
+    }
+
+    function renderSlots() {
+      const grid = document.getElementById('slotsGrid');
+      grid.innerHTML = '';
+      const slots = Object.assign({}, DEFAULT_STATE.slots, state.slots || {});
+      Object.entries(slots).forEach(([time, result]) => {
+        const card = document.createElement('div');
+        card.className = 'slot-card';
+        card.innerHTML = `
+          <div class="slot-watermark">Chain</div>
+          <div class="slot-result">${result ?? '--'}</div>
+          <div class="slot-divider"></div>
+          <div class="slot-time">${time}</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderHistory() {
+      const box = document.getElementById('historyList');
+      const raw = state.history;
+      const list = Array.isArray(raw) ? raw : Object.values(raw || {}).reverse();
+      if (!list.length) {
+        box.innerHTML = '<p style="color:#d6b96c;text-align:center;padding:18px 0;">No history yet</p>';
+        return;
+      }
+      box.innerHTML = list.map(h => `
+        <div class="history-item">
+          <div>
+            <div style="color:#fff0a8;font-weight:700;">${h.time || '--'}</div>
+            <div style="color:#cbb47d;font-size:12px;">SET: ${h.set || '--'} | Value: ${h.value || '--'}</div>
+          </div>
+          <span class="history-num">${h.live || '--'}</span>
+        </div>
+      `).join('');
+    }
+
+    async function commitRevealToFirebase(reveal) {
+      if (!FIREBASE_DB_URL || !reveal || finalizedRevealId === reveal.id) return;
+      finalizedRevealId = reveal.id;
+
+      const updatedAt = new Date().toLocaleString();
+      const patch = { live: reveal.target, updatedAt, reveal: null };
+      if (reveal.slotTime) patch[`slots/${reveal.slotTime}`] = reveal.target;
+
+      try {
+        await fetch(`${FIREBASE_DB_URL}/chain2d.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(patch)
+        });
+
+        if (state.settings && state.settings.autoHistory) {
+          await fetch(`${FIREBASE_DB_URL}/chain2d/history.json`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              live: reveal.target,
+              set: state.set,
+              value: state.value,
+              time: updatedAt
+            })
+          });
+        }
+      } catch (_) {}
+    }
+
+    function syncReveal() {
+      const reveal = state.reveal;
+      const d1 = document.getElementById('digitFirst');
+      const d2 = document.getElementById('digitSecond');
+      const pill = document.getElementById('revealPill');
+
+      if (!reveal || !reveal.target || String(reveal.target).length !== 2) {
+        if (rollTimer) { clearTimeout(rollTimer); rollTimer = null; }
+        activeRevealId = null;
+        pill.classList.remove('show');
+        d2.classList.remove('rolling');
+        const liveStr = String(state.live || '00').padStart(2, '0');
+        d1.textContent = liveStr[0];
+        d2.textContent = liveStr[1];
+        return;
+      }
+
+      const target = String(reveal.target);
+      const remainingMs = Number(reveal.endTime) - Date.now();
+      d1.textContent = target[0];
+
+      if (remainingMs <= 0) {
+        if (rollTimer) { clearTimeout(rollTimer); rollTimer = null; }
+        activeRevealId = null;
+        pill.classList.remove('show');
+        d2.classList.remove('rolling');
+        d2.textContent = target[1];
+        d2.classList.add('locked');
+        setTimeout(() => d2.classList.remove('locked'), 1500);
+        commitRevealToFirebase(reveal);
+        return;
+      }
+
+      pill.textContent = `Live Drawing... ${Math.ceil(remainingMs / 1000)}s`;
+      pill.classList.add('show');
+
+      if (activeRevealId !== reveal.id) {
+        activeRevealId = reveal.id;
+        let lastDigit = -1;
+
+        function stepRoll() {
+          const r = state.reveal;
+          if (!r) return;
+          const left = Number(r.endTime) - Date.now();
+          if (left <= 0) { syncReveal(); return; }
+
+          let nextDigit;
+          do { nextDigit = Math.floor(Math.random() * 10); } while (nextDigit === lastDigit);
+          lastDigit = nextDigit;
+
+          d2.classList.remove('rolling');
+          void d2.offsetWidth;
+          d2.textContent = String(nextDigit);
+          d2.classList.add('rolling');
+
+          let delay = 900;
+          if (left < 15000) delay = 1400;
+          if (left < 6000) delay = 2000;
+          rollTimer = setTimeout(stepRoll, delay);
+        }
+        stepRoll();
+      }
+    }
+
+    function applyState(data) {
+      if (!data || typeof data !== 'object') return;
+      state = Object.assign({}, DEFAULT_STATE, data, {
+        settings: Object.assign({}, DEFAULT_STATE.settings, data.settings || {})
+      });
+
+      const cfg = state.settings;
+      document.getElementById('openHistoryBtn').style.display = cfg.showHistory === false ? 'none' : 'inline-flex';
+      document.getElementById('updatedBadge').style.display = cfg.showUpdated === false ? 'none' : 'inline-flex';
+      document.getElementById('updatedAt').textContent = state.updatedAt || '--';
+
+      const parsedSet = parseFloat(String(state.set).replace(/,/g, ''));
+      const parsedVal = parseFloat(String(state.value).replace(/,/g, ''));
+      if (!isNaN(parsedSet) && parsedSet > 0) currentSetNum = parsedSet;
+      if (!isNaN(parsedVal) && parsedVal > 0) currentValNum = parsedVal;
+
+      document.getElementById('setValue').textContent = formatNum(currentSetNum);
+      document.getElementById('marketValue').textContent = formatNum(currentValNum);
+
+      renderSlots();
+      syncReveal();
+    }
+
+    async function pollFirebase() {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/chain2d.json`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data) applyState(data);
+      } catch (_) {}
+    }
+
+    document.getElementById('openHistoryBtn').onclick = () => {
+      renderHistory();
+      document.getElementById('historyModal').classList.add('open');
+    };
+    document.getElementById('closeHistoryBtn').onclick = () => {
+      document.getElementById('historyModal').classList.remove('open');
+    };
+
+    applyState(DEFAULT_STATE);
+    pollFirebase();
+    setInterval(pollFirebase, 1500);
+    setInterval(runLiveTicker, 1600);
+    setInterval(syncReveal, 500);
+  </script>
+</body>
+</html>
