@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Chain 2D Admin</title>
+  <style>
+    :root {
+      --gold: #ffd24d;
+      --gold-deep: #c89116;
+      --gold-light: #fff0a8;
+      --bg-top: #2a1e06;
+      --bg-mid: #171004;
+      --bg-bot: #0c0902;
+      --card-bg: rgba(18, 12, 3, 0.82);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app { width: 100%; max-width: 440px; min-height: 100vh; padding-bottom: 28px; }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px;
+      background: rgba(14, 10, 2, 0.8);
+      border-bottom: 1px solid rgba(255, 210, 77, 0.25);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .badge-2d {
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: #2b1e06;
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .brand-title { font-size: 20px; font-weight: 800; color: var(--gold); }
+
+    .header-actions { display: flex; gap: 8px; }
+
+    .btn-pill {
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: #241905;
+      border: 1px solid rgba(255, 210, 77, 0.5);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hero { text-align: center; padding: 14px 16px 8px; }
+
+    .hero-input {
+      width: 190px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px dashed rgba(255, 210, 77, 0.5);
+      outline: none;
+      text-align: center;
+      font-size: 96px;
+      font-weight: 900;
+      line-height: 1;
+      color: #ffd700;
+    }
+
+    .status-pill {
+      display: inline-block;
+      margin-top: 12px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(12, 9, 2, 0.85);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 12.5px;
+      font-weight: 600;
+      min-width: 190px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 14px 16px 6px;
+    }
+
+    .btn-primary {
+      grid-column: 1 / -1;
+      padding: 13px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(180deg, var(--gold-light), var(--gold), var(--gold-deep));
+      color: #171004;
+      font-size: 15px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-sub {
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--card-bg);
+      border: 1.4px solid rgba(255, 210, 77, 0.65);
+      color: var(--gold-light);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 12px 16px 4px;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1.6px solid var(--gold);
+      border-radius: 18px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-label { color: var(--gold-light); font-size: 13px; font-weight: 700; }
+
+    .stat-input {
+      width: 100%;
+      margin-top: 4px;
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: center;
+      color: #fff;
+      font-size: 19px;
+      font-weight: 800;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      padding: 16px;
+    }
+
+    .slot-card {
+      position: relative;
+      height: 124px;
+      background: var(--card-bg);
+      border: 1.8px solid rgba(255, 210, 77, 0.55);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .slot-card.active {
+      border: 2.5px solid #4ade80;
+      box-shadow: 0 0 16px rgba(74, 222, 128, 0.35);
+    }
+
+    .slot-watermark {
+      position: absolute;
+      top: 14px;
+      font-size: 30px;
+      font-weight: 900;
+      color: rgba(255, 210, 77, 0.12);
+      pointer-events: none;
+    }
+
+    .slot-result { font-size: 34px; font-weight: 900; color: var(--gold-light); z-index: 1; margin-top: 8px; }
+    .slot-divider { width: 100%; height: 2px; background: var(--gold); border-radius: 2px; z-index: 1; }
+    .slot-time { font-size: 16px; font-weight: 800; color: #fff; z-index: 1; }
+    .slot-card.active .slot-time { color: #4ade80; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 440px;
+      background: #1b1304;
+      border-top: 2px solid var(--gold);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px 26px;
+    }
+
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .modal-title { color: var(--gold); font-size: 18px; font-weight: 800; }
+    .close-btn { background: none; border: none; color: var(--gold-light); font-size: 26px; cursor: pointer; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 6px;
+      border-bottom: 1px solid rgba(255, 210, 77, 0.16);
+      font-size: 14px;
+    }
+
+    .setting-row small { display: block; font-size: 11.5px; color: #cbb47d; margin-top: 2px; }
+
+    .num-input {
+      width: 76px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 210, 77, 0.5);
+      background: #0e0a02;
+      color: var(--gold-light);
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <div class="badge-2d">2D</div>
+        <div class="brand-title">Chain Admin</div>
+      </div>
+      <div class="header-actions">
+        <button class="btn-pill" id="openSettingsBtn">Settings</button>
+        <button class="btn-pill" id="resetBtn">Reset</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <input type="text" inputmode="numeric" maxlength="2" class="hero-input" id="liveInput" value="00" />
+      <div><div class="status-pill" id="statusPill">Tap number &amp; pick a time</div></div>
+    </section>
+
+    <section class="actions">
+      <button class="btn-primary" id="revealBtn">Start Reveal (60s)</button>
+      <button class="btn-sub" id="instantBtn">Post Now</button>
+      <button class="btn-sub" id="saveHistoryBtn">Save History</button>
+    </section>
+
+    <section class="stats">
+      <div class="stat-card">
+        <div class="stat-label">SET</div>
+        <input class="stat-input" id="setInput" value="1452.38" />
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Value</div>
+        <input class="stat-input" id="valInput" value="41285.64" />
+      </div>
+    </section>
+
+    <section class="grid" id="slotsGrid"></section>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Admin Settings</div>
+        <button class="close-btn" id="closeSettingsBtn">&times;</button>
+      </div>
+
+      <div class="setting-row">
+        <div>History Button<small>Show or hide on user screen</small></div>
+        <input type="checkbox" id="optShowHistory" />
+      </div>
+
+      <div class="setting-row">
+        <div>Live Ticker<small>Animate SET &amp; Value</small></div>
+        <input type="checkbox" id="optLiveTicker" />
+      </div>
+
+      <div class="setting-row">
+        <div>Updated Badge<small>Show or hide timestamp</small></div>
+        <input type="checkbox" id="optShowUpdated" />
+      </div>
+
+      <div class="setting-row">
+        <div>Auto-Save History<small>Save after reveal finishes</small></div>
+        <input type="checkbox" id="optAutoHistory" />
+      </div>
+
+      <div class="setting-row">
+        <div>Reveal Seconds<small>Default 60s</small></div>
+        <input type="number" min="5" max="300" class="num-input" id="optRevealSec" value="60" />
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-sub" id="clearHistoryBtn">Clear History</button>
+        <button class="btn-primary" style="grid-column:auto;padding:10px;" id="saveSettingsBtn">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FIREBASE_DB_URL = 'https://phot2-bb11e-default-rtdb.asia-southeast1.firebasedatabase.app';
+
+    const DEFAULT_SLOTS = {
+      '9:00AM': '--', '11:00AM': '--', '1:00PM': '--',
+      '3:00PM': '--', '5:00PM': '--', '7:00PM': '--'
+    };
+
+    const DEFAULT_SETTINGS = {
+      showHistory: true, liveTicker: true, showUpdated: true, autoHistory: false, revealSeconds: 60
+    };
+
+    let currentState = {
+      live: '00',
+      set: '1452.38',
+      value: '41285.64',
+      slots: Object.assign({}, DEFAULT_SLOTS),
+      settings: Object.assign({}, DEFAULT_SETTINGS)
+    };
+
+    let selectedSlot = '';
+    let initializedInputs = false;
+
+    function setStatus(msg) {
+      document.getElementById('statusPill').textContent = msg;
+    }
+
+    async function patchRoot(obj) {
+      const res = await fetch(FIREBASE_DB_URL + '/chain2d.json', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(obj)
+      });
+      if (!res.ok) throw new Error('Firebase error ' + res.status);
+    }
+
+    function renderSlots(slots) {
+      const grid = document.getElementById('slotsGrid');
+      grid.innerHTML = '';
+      const merged = Object.assign({}, DEFAULT_SLOTS, slots || {});
+      Object.keys(merged).forEach(function(time) {
+        const card = document.createElement('div');
+        card.className = 'slot-card' + (selectedSlot === time ? ' active' : '');
+        card.innerHTML =
+          '<div class="slot-watermark">Chain</div>' +
+          '<div class="slot-result">' + (merged[time] != null ? merged[time] : '--') + '</div>' +
+          '<div class="slot-divider"></div>' +
+          '<div class="slot-time">' + time + '</div>';
+        card.onclick = function() {
+          selectedSlot = (selectedSlot === time) ? '' : time;
+          setStatus(selectedSlot ? ('Selected: ' + selectedSlot) : 'Live number only');
+          renderSlots(merged);
+        };
+        grid.appendChild(card);
+      });
+    }
+
+    async function loadState() {
+      try {
+        const res = await fetch(FIREBASE_DB_URL + '/chain2d.json', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data) return;
+
+        currentState = Object.assign({}, currentState, data, {
+          settings: Object.assign({}, DEFAULT_SETTINGS, data.settings || {})
+        });
+
+        document.getElementById('revealBtn').textContent = 'Start Reveal (' + currentState.settings.revealSeconds + 's)';
+
+        if (!initializedInputs && document.activeElement !== document.getElementById('liveInput')) {
+          document.getElementById('liveInput').value = String(currentState.live || '00').padStart(2, '0');
+          document.getElementById('setInput').value = currentState.set || '1452.38';
+          document.getElementById('valInput').value = currentState.value || '41285.64';
+          initializedInputs = true;
+        }
+        renderSlots(currentState.slots);
+      } catch (_) {}
+    }
+
+    document.getElementById('openSettingsBtn').onclick = function() {
+      const cfg = currentState.settings;
+      document.getElementById('optShowHistory').checked = !!cfg.showHistory;
+      document.getElementById('optLiveTicker').checked = !!cfg.liveTicker;
+      document.getElementById('optShowUpdated').checked = !!cfg.showUpdated;
+      document.getElementById('optAutoHistory').checked = !!cfg.autoHistory;
+      document.getElementById('optRevealSec').value = cfg.revealSeconds || 60;
+      document.getElementById('settingsModal').classList.add('open');
+    };
+
+    document.getElementById('closeSettingsBtn').onclick = function() {
+      document.getElementById('settingsModal').classList.remove('open');
+    };
+
+    document.getElementById('saveSettingsBtn').onclick = async function() {
+      const sec = Math.max(5, Math.min(300, parseInt(document.getElementById('optRevealSec').value, 10) || 60));
+      const next = {
+        showHistory: document.getElementById('optShowHistory').checked,
+        liveTicker: document.getElementById('optLiveTicker').checked,
+        showUpdated: document.getElementById('optShowUpdated').checked,
+        autoHistory: document.getElementById('optAutoHistory').checked,
+        revealSeconds: sec
+      };
+      try {
+        await patchRoot({ settings: next });
+        currentState.settings = next;
+        document.getElementById('revealBtn').textContent = 'Start Reveal (' + next.revealSeconds + 's)';
+        document.getElementById('settingsModal').classList.remove('open');
+        setStatus('Settings saved');
+      } catch (e) { setStatus(e.message); }
+    };
+
+    document.getElementById('clearHistoryBtn').onclick = async function() {
+      try {
+        const res = await fetch(FIREBASE_DB_URL + '/chain2d/history.json', { method: 'DELETE' });
+        if (!res.ok) throw new Error('Firebase error ' + res.status);
+        setStatus('History cleared');
+      } catch (e) { setStatus(e.message); }
+    };
+
+    document.getElementById('liveInput').addEventListener('input', function(e) {
+      e.target.value = e.target.value.replace(/\D/g, '').slice(0, 2);
+    });
+
+    document.getElementById('revealBtn').onclick = async function() {
+      const target = document.getElementById('liveInput').value.trim();
+      if (!/^\d{2}$/.test(target)) { setStatus('Enter 2 digits (e.g. 12)'); return; }
+      const sec = currentState.settings.revealSeconds || 60;
+      try {
+        await patchRoot({
+          set: document.getElementById('setInput').value.trim() || currentState.set,
+          value: document.getElementById('valInput').value.trim() || currentState.value,
+          reveal: {
+            id: Date.now(),
+            target: target,
+            slotTime: selectedSlot,
+            endTime: Date.now() + sec * 1000
+          }
+        });
+        setStatus('Revealing ' + target + ' (' + sec + 's)');
+      } catch (e) { setStatus(e.message); }
+    };
+
+    document.getElementById('instantBtn').onclick = async function() {
+      const target = document.getElementById('liveInput').value.trim();
+      if (!/^\d{2}$/.test(target)) { setStatus('Enter 2 digits (e.g. 12)'); return; }
+      const updatedAt = new Date().toLocaleString();
+      const patch = {
+        live: target,
+        set: document.getElementById('setInput').value.trim() || currentState.set,
+        value: document.getElementById('valInput').value.trim() || currentState.value,
+        updatedAt: updatedAt,
+        reveal: null
+      };
+      if (selectedSlot) patch['slots/' + selectedSlot] = target;
+      try {
+        await patchRoot(patch);
+        setStatus('Posted ' + target);
+        loadState();
+      } catch (e) { setStatus(e.message); }
+    };
+
+    document.getElementById('saveHistoryBtn').onclick = async function() {
+      try {
+        const res = await fetch(FIREBASE_DB_URL + '/chain2d/history.json', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            live: document.getElementById('liveInput').value.trim() || currentState.live,
+            set: document.getElementById('setInput').value.trim() || currentState.set,
+            value: document.getElementById('valInput').value.trim() || currentState.value,
+            time: new Date().toLocaleString()
+          })
+        });
+        if (!res.ok) throw new Error('Firebase error ' + res.status);
+        setStatus('Saved to History');
+      } catch (e) { setStatus(e.message); }
+    };
+
+    document.getElementById('resetBtn').onclick = async function() {
+      try {
+        const res = await fetch(FIREBASE_DB_URL + '/chain2d.json', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            live: '00',
+            set: '1452.38',
+            value: '41285.64',
+            updatedAt: new Date().toLocaleString(),
+            slots: DEFAULT_SLOTS,
+            reveal: null,
+            settings: currentState.settings,
+            history: []
+          })
+        });
+        if (!res.ok) throw new Error('Firebase error ' + res.status);
+        selectedSlot = '';
+        initializedInputs = false;
+        setStatus('Reset done');
+        loadState();
+      } catch (e) { setStatus(e.message); }
+    };
+
+    loadState();
+    setInterval(loadState, 3000);
+  </script>
+</body>
+</html>
